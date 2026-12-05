@@ -24,6 +24,8 @@ Edit the homepage in [`docs/index.md`](docs/index.md), not in `build/docs/`. Ass
 
 For assembler changes, run `python -m unittest discover -s tests -v`.
 
+For navigation or layout changes, check the affected links and assets in the preview.
+
 ## Open a pull request
 
 Target `main`. Keep the change focused and say what you checked. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#specification) for PR titles and commit messages.
