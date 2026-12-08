@@ -194,10 +194,11 @@ def main():
             )})
             version_links.append(f"- [{version}]({version}/index.md)")
             llms.append(f"- [{meta['title']} {version}]({product}/{version}/)")
-        version_nav.append({"Releases": f"{product}/index.md"})
+        version_nav.append(f"{product}/index.md")
         nav.append({meta["title"]: version_nav})
         index_md = BUILD_DOCS / product / "index.md"
-        index_md.write_text(index_md.read_text().rstrip() + "\n\n" + "\n".join(version_links) + "\n")
+        index = index_md.read_text().replace("{version}", latest[product])
+        index_md.write_text(index.rstrip() + "\n\n" + "\n".join(version_links) + "\n")
     home_md = BUILD_DOCS / "index.md"
     home = home_md.read_text()
     for product, version in latest.items():
