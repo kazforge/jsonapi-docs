@@ -148,9 +148,9 @@
 }
 
 .md-nav__version-context {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
   padding: 0.45rem 0.6rem 0.65rem;
   margin-bottom: 0.35rem;
   border-bottom: 1px solid #e2e8f0;
@@ -168,11 +168,6 @@
   display: none;
 }
 
-.md-nav__product-sep {
-  color: #94a3b8;
-  font-weight: 700;
-}
-
 .md-nav__version-select {
   appearance: none;
   background-color: #f8fafc;
@@ -183,7 +178,7 @@
   border-radius: 0.3rem;
   color: #10223a;
   cursor: pointer;
-  font-family: var(--md-code-font-family, monospace);
+  font-family: inherit;
   font-size: 0.68rem;
   font-weight: 600;
   line-height: 1.3;
