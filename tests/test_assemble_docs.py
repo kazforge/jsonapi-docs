@@ -5,11 +5,14 @@ import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from xml.etree import ElementTree
 from unittest.mock import patch
 
 import yaml
+from jinja2 import Template
 
-from scripts import assemble_docs as assembler
+from scripts import assemble_docs as assembler, canonical
 
 
 REPO = "example/product"
@@ -201,7 +204,18 @@ class BuildTests(unittest.TestCase):
             assembler.main()
             self.assertEqual(snapshot, {str(p.relative_to(build)): p.read_bytes() for p in build.rglob("*") if p.is_file()})
         config = yaml.safe_load((build / "mkdocs.yml").read_text())
-        self.assertEqual(config["nav"][1]["Core"][0], {"0.4.0": ["core/0.4.0/index.md"]})
+        self.assertEqual(config["nav"][1]["Core"][0], {"Latest (v0.4.0)": ["core/latest/index.md"]})
+        self.assertEqual(config["nav"][1]["Core"][1], {"0.4.0": ["core/0.4.0/index.md"]})
+        self.assertEqual(config["extra"]["latest_versions"], {"core": "0.4.0", "spring": "0.1.0"})
+        for product, tag in latest.items():
+            docs = build / "docs" / product
+            self.assertEqual((docs / "latest/index.md").read_bytes(),
+                             (docs / tag[1:] / "index.md").read_bytes())
+            self.assertFalse((docs / "latest/nav.yml").exists())
+            self.assertFalse((docs / "latest/robots.txt").exists())
+            self.assertFalse((docs / "latest/llms.txt").exists())
+            self.assertIn("(latest/getting-started.md)", (docs / "index.md").read_text())
+            self.assertIn(f"({product}/latest/getting-started.md)", (build / "docs/index.md").read_text())
         self.assertEqual((build / "docs/core/0.4.0/index.md").read_text(), "docs-site-r10.tar.gz")
         self.assertEqual((build / "docs/core/0.0.1/index.md").read_text(), "docs-site.tar.gz")
         self.assertIn("core/0.4.0/", (build / "docs/llms.txt").read_text())
@@ -209,6 +223,47 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((build / "docs/core/0.4.0/robots.txt").exists())
         self.assertFalse((build / "docs/core/0.4.0/llms.txt").exists())
         self.assertEqual((build / "docs/robots.txt").read_bytes(), (assembler.DOCS / "robots.txt").read_bytes())
+
+
+class SearchDiscoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.site = "https://jsonapi.kazforge.com/"
+        self.config = SimpleNamespace(site_url=self.site, extra={
+            "latest_versions": {"core": "1.0.0", "spring": "1.2.0"},
+            "products": {"core": {}, "spring": {}},
+        })
+
+    def page(self, url):
+        return SimpleNamespace(url=url, canonical_url=self.site + url, is_link=False)
+
+    def test_only_current_snapshot_points_to_latest(self):
+        for url, expected in (
+            ("core/1.0.0/", "core/latest/"),
+            ("core/1.0.0/getting-started/", "core/latest/getting-started/"),
+            ("spring/1.2.0/getting-started/", "spring/latest/getting-started/"),
+            ("spring/1.0.0/getting-started/", "spring/1.0.0/getting-started/"),
+            ("core/latest/getting-started/", "core/latest/getting-started/"),
+            ("core/", "core/"),
+            ("", ""),
+        ):
+            with self.subTest(url=url):
+                page = self.page(url)
+                canonical.on_page_context({}, page, self.config, None)
+                self.assertEqual(page.canonical_url, self.site + expected)
+
+    def test_sitemap_includes_only_product_entries_and_latest_guides(self):
+        expected = ["", "core/", "spring/", "core/latest/", "core/latest/getting-started/",
+                    "spring/latest/", "spring/latest/getting-started/"]
+        urls = expected + ["core/1.0.0/", "spring/1.2.0/", "core/0.9.0/",
+                           "spring/1.0.0/getting-started/"]
+        template = Template((assembler.ROOT / "overrides/sitemap.xml").read_text())
+        xml = template.render(config=self.config, pages=[
+            SimpleNamespace(page=self.page(url)) for url in urls
+        ])
+        root = ElementTree.fromstring(xml)
+        self.assertEqual([node.text for node in root.findall(".//{*}loc")],
+                         [self.site + url for url in expected])
+        self.assertFalse(root.findall(".//{*}lastmod"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for file in pages if not file.page.is_link %}
+    {%- set path = file.page.url %}
+    {%- set product = path.split('/')[0] %}
+    {%- if path == '' or (product in config.extra.products and (path == product ~ '/' or path.startswith(product ~ '/latest/'))) %}
+    <url>
+        <loc>{{ file.page.canonical_url | e }}</loc>
+    </url>
+    {%- endif %}
+{%- endfor %}
+</urlset>

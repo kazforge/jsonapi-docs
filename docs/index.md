@@ -20,9 +20,9 @@ The libraries handle document mapping and validation while your application owns
 
     Framework-neutral DTO mapping, document validation, presence-aware PATCH and query parameter parsing.
 
-    [Get started](core/{core}/getting-started.md){ .md-button .md-button--primary }
+    [Get started](core/latest/getting-started.md){ .md-button .md-button--primary }
 
-    **Latest:** [{core}](core/{core}/index.md) · [Browse versions](core/index.md) · [GitHub](https://github.com/kazforge/jsonapi-java)
+    **Latest:** [{core}](core/latest/index.md) · [Browse versions](core/index.md) · [GitHub](https://github.com/kazforge/jsonapi-java)
 
 -   **Spring integration**
 
@@ -30,9 +30,9 @@ The libraries handle document mapping and validation while your application owns
 
     JSON:API endpoints with Spring WebMVC 7, a Spring Boot 4 starter, media negotiation and request binding.
 
-    [Get started](spring/{spring}/getting-started.md){ .md-button .md-button--primary }
+    [Get started](spring/latest/getting-started.md){ .md-button .md-button--primary }
 
-    **Latest:** [{spring}](spring/{spring}/index.md) · [Browse versions](spring/index.md) · [GitHub](https://github.com/kazforge/jsonapi-java-spring)
+    **Latest:** [{spring}](spring/latest/index.md) · [Browse versions](spring/index.md) · [GitHub](https://github.com/kazforge/jsonapi-java-spring)
 
 </div>
 
