@@ -5,11 +5,12 @@
     {% set versions = product.children | selectattr("children") | list %}
     {% for version in versions[1:] if version.active %}
       {% set latest = versions | first %}
+      {% set current = config.extra.latest_versions[page.url.split('/')[0]] %}
       <div class="admonition note">
-        <p class="admonition-title">Historical documentation</p>
+        <p class="admonition-title">{{ "Versioned documentation" if version.title == current else "Historical documentation" }}</p>
         <p>
           You’re reading the {{ product.title }} {{ version.title }} guide.
-          <a href="{{ (latest.children | first).url | url }}">Read the latest published {{ product.title }} guide ({{ latest.title }}).</a>
+          <a href="{{ (latest.children | first).url | url }}">Read the latest published {{ product.title }} guide ({{ current }}).</a>
         </p>
       </div>
     {% endfor %}

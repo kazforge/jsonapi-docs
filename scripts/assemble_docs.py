@@ -137,7 +137,7 @@ def prefix_nav(items, prefix, target):
     raise ValueError(f"Invalid nav entry: {items}")
 
 
-def load_topics(product, version, target, legacy=False):
+def load_topics(product, version, target, legacy=False, prefix=None):
     manifest = target / "nav.yml"
     if legacy and not manifest.is_file() and (product, version) == ("core", "0.4.0"):
         manifest = DOCS / "core" / "nav.yml"
@@ -156,7 +156,7 @@ def load_topics(product, version, target, legacy=False):
         first = next(iter(first.values()))
     if first != "index.md":
         raise ValueError(f"Navigation must start with index.md: {product} {version}")
-    return prefix_nav(raw, f"{product}/{version}", target)
+    return prefix_nav(raw, prefix or f"{product}/{version}", target)
 
 
 def main():
@@ -189,9 +189,14 @@ def main():
                 raise ValueError(f"Missing index.md: {repo} {tag}")
             for name in ("robots.txt", "llms.txt"):
                 (target / name).unlink(missing_ok=True)
-            version_nav.append({version: load_topics(
-                product, version, target, legacy=asset["name"] == "docs-site.tar.gz"
-            )})
+            legacy = asset["name"] == "docs-site.tar.gz"
+            if version == latest[product]:
+                alias = BUILD_DOCS / product / "latest"
+                shutil.copytree(target, alias)
+                version_nav.append({f"Latest (v{version})": load_topics(
+                    product, version, alias, legacy=legacy, prefix=f"{product}/latest"
+                )})
+            version_nav.append({version: load_topics(product, version, target, legacy=legacy)})
             version_links.append(f"- [{version}]({version}/index.md)")
             llms.append(f"- [{meta['title']} {version}]({product}/{version}/)")
         version_nav.append(f"{product}/index.md")
@@ -210,6 +215,8 @@ def main():
         "docs_dir": "docs",
         "site_dir": "../site",
         "theme": {"custom_dir": "../overrides"},
+        "hooks": ["../scripts/canonical.py"],
+        "extra": {"latest_versions": latest},
         "nav": nav,
     }, sort_keys=False))
 

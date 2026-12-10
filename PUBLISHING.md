@@ -17,3 +17,7 @@ Missing originals, duplicate revisions or source SHAs, malformed asset names, an
 ## Navigation
 
 An archive supplies a `nav.yml` list beginning with `index.md`, optionally with a label. The original Core 0.4.0 asset can use the [legacy manifest](docs/core/nav.yml); the original Spring 0.1.0 asset can use file ordering. Revisions must supply their own manifest. The portal does not derive navigation from product Markdown or discovery files.
+
+### Latest documentation URLs
+
+The portal also assembles `/core/latest/` and `/spring/latest/` from the latest verified release archives. These are moving documentation URLs; use a numbered version when linking to an exact release. The sitemap lists the portal and product entry pages and the latest guides only. The identical current numbered snapshot points to its latest counterpart via canonical metadata; historical snapshots remain accessible with their own canonical URLs. No release assets are modified.

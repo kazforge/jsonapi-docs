@@ -47,7 +47,7 @@
               <label class="md-sr-only" for="{{ path }}_version">{{ nav_item.title }} version</label>
               <select id="{{ path }}_version" class="md-nav__version-select" aria-label="{{ nav_item.title }} version" onchange="if (this.value) location.href = this.value">
                 {% for v in versions %}
-                  <option value="{{ (v.children | first).url | url }}" {% if v == active_version %}selected{% endif %}>v{{ v.title }}{% if loop.first %} (Latest release){% endif %}</option>
+                  <option value="{{ (v.children | first).url | url }}" {% if v == active_version %}selected{% endif %}>{% if loop.first %}{{ v.title }}{% else %}v{{ v.title }}{% endif %}</option>
                 {% endfor %}
               </select>
             </div>
